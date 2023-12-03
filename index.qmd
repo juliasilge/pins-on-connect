@@ -1,19 +1,222 @@
 ---
-title: "pins-on-connect"
+title: "Using pins on Posit Connect"
+author: "Julia Silge"
+date: 2023-12-05
 ---
 
-## Quarto
-
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+The pins packages in R and Python publish data, models, and other objects, making it easy to share them across projects and with your colleagues.
 
 ```{r}
-1 + 1
+library(pins)
 ```
 
+## When should you use pins?
+
+> 🐯: I update a CSV and email it to coworkers, who then use `read_csv()` to open it on their computers to analyze it.
+
+> 🐶: I redeploy my Shiny app every time I need to update the underlying data, even though nothing about the app code itself has changed.
+
+> 🐨: Several of my reports/apps use the same data, so I make multiple copies of that dataset for each to access.
+
+## Different types of pin "boards"
+
+When we use pins, we think about keeping our objects on a "board", or back-end. The pins packages allow you to use the same code to read/write across many different boards.
+
+-   Local or shared folder
+-   Amazon S3
+-   Azure storage container
+-   Google Cloud Storage
+-   Posit Connect
+
+``` r
+board <- board_local() # share data across R sessions on the same computer
+board <- board_folder("~/Dropbox") # share data with others using dropbox
+board <- board_folder("Z:\\my-team\pins") # share data using a shared network drive
+```
+
+For today, we'll focus on using Posit Connect:
+
+```{r}
+board <- board_connect() # share data on Posit Connect
+```
+
+There's nothing too magical about boards; think of them as like a file path or file system!
+
+## Example data for today: Bob Ross paintings
+
+![](https://media.giphy.com/media/d31vTpVi1LAcDvdm/giphy.gif)
+
+```{r}
+library(tidyverse)
+bob_ross <- read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2023/2023-02-21/bob_ross.csv')
+glimpse(bob_ross)
+```
+
+## Write with pins
+
+```{r}
+board |> 
+  pin_write(slice_sample(bob_ross, n = 100), "bob-ross")
+```
+
+Consider making a habit of including your Posit Connect username:
+
+```{r}
+board |> 
+  pin_write(
+    slice_sample(bob_ross, n = 100), 
+    "julia.silge/bob-ross"
+  )
+```
+
+Be thoughtful about _how_ you store your pin:
+
+```{r}
+board |> 
+  pin_write(
+    slice_sample(bob_ross, n = 100), 
+    "julia.silge/bob-ross",
+    type = "parquet"
+  )
+```
+
+Visit this pin's landing page: <https://colorado.posit.co/rsc/bob-ross/>
+
+For sharing data with collaborators, I recommend prioritizing **parquet** or sometimes CSV. 
+
+For non-tabular data, JSON can be really useful:
+
+```{r}
+board |> 
+  pin_write(
+    unique(bob_ross$painting_title), 
+    "julia.silge/bob-ross-titles",
+    type = "json"
+  )
+```
+
+Visit this pin's landing page: <https://colorado.posit.co/rsc/bob-ross-titles/>
+
+## Read with pins
+
+```{r}
+titles <- board |> pin_read("julia.silge/bob-ross-titles")
+head(titles)
+```
+
+```{r}
+df <- board |> pin_read("julia.silge/bob-ross")
+df
+```
+
+These read operations are _cached_, and you can find the cache with `board_cache_path("connect")` or pop it up to look at with `cache_browse()`.
+
+## Versions
+
+```{r}
+board |> pin_versions("julia.silge/bob-ross")
+```
+
+```{r}
+board |> pin_read("julia.silge/bob-ross", version = 85259)
+```
+
+Wait, does this mean that all of these files are being stored on my server?
+YES
+
+To only keep the latest version of your pin:
+
+```{r}
+#| eval: false
+board <- board_connect(versioned = FALSE) 
+```
+
+Or alternatively:
+
+```{r}
+#| eval: false
+board |> 
+  pin_write(
+    unique(bob_ross$painting_title), 
+    "julia.silge/bob-ross-titles",
+    type = "json",
+    versioned = FALSE
+  )
+```
+
+You can prune versions as well:
+
+```{r}
+board |> 
+  pin_versions_prune("julia.silge/bob-ross", days = 1)
+```
+
+Now how many versions are there?
+
+```{r}
+board |> pin_versions("julia.silge/bob-ross")
+```
+
+You can also delete specific versions with `pin_version_delete()`.
+
+As someone who manages a pin, _you_ are in control of what versions are stored.
+
+## Metadata
+
+There are a number of "built-in" metadata slots for pins:
+
+```{r}
+board |> 
+  pin_write(
+    slice_sample(bob_ross, n = 100), 
+    "julia.silge/bob-ross",
+    type = "parquet",
+    title = "Bob Ross Paintings",
+    description = "Tidy Tuesday data on Bob Ross paintings, including colors used",
+    tags = c("tidy-tuesday", "yellow-ochre", "soothing"),
+    urls = "https://github.com/rfordatascience/tidytuesday/blob/master/data/2023/2023-02-21/readme.md"
+  )
+```
+
+You can also create custom metadata, as long as you can specify it as a list:
+
+```{r}
+board |> 
+  pin_write(
+    slice_sample(bob_ross, n = 100), 
+    "julia.silge/bob-ross",
+    type = "parquet",
+    title = "Bob Ross Paintings",
+    description = "Tidy Tuesday data on Bob Ross paintings, including colors used",
+    tags = c("tidy-tuesday", "yellow-ochre", "soothing"),
+    urls = "https://github.com/rfordatascience/tidytuesday/blob/master/data/2023",
+    metadata = list(tidy_tuesday = TRUE, columns = ncol(bob_ross))
+  )
+```
+
+If you have specific, structured metadata needs, you can wrap `pin_read()` and `pin_write()` for consistent metadata: <https://pins.rstudio.com/articles/customize-pins-metadata.html>
+
+This is exactly the approach that [vetiver](https://vetiver.rstudio.com/) uses to store models as pins.
+
+## When should you *not* use pins?
+
+> 🐰: My dataset is about 5 Gb when stored as a CSV.
+
+> 🐼: I want collect data from users via a Shiny app and save their responses.
+
+> 🦁: I really need to write a new database table but I can't get IT permission to do that.
+
+## What else can you do with pins?
+
+- Use the lower-level `pin_upload()` and `pin_download()` when you need more control about how you write/read files. Check out the vignette: <https://pins.rstudio.com/articles/managing-custom-formats.html>
+
+- Store your data in the most appropriate place for your current practices, for example, transition from Dropbox to Posit Connect or Posit Connect to AWS, without changing a lot of code as your needs change.
+
+- Use pins in a Shiny app with [reactive reading](https://pins.rstudio.com/reference/pin_reactive_read.html).
 
 ## Learn more about pins
 
-- [Demo from Katie Masiello](https://www.youtube.com/watch?v=3Yk6U_XqxNo)
-- ["Pro tips" from Posit Customer Success](https://colorado.posit.co/rsc/protip-pins/protip_pins.pdf)
-- [Posit Connect User Guide](https://docs.posit.co/connect/user/pins/)
-- Package documentation for [R](https://pins.rstudio.com/) and [Python](https://rstudio.github.io/pins-python/)
+-   [Demo from Katie Masiello](https://www.youtube.com/watch?v=3Yk6U_XqxNo)
+-   ["Pro tips" from Posit Customer Success](https://colorado.posit.co/rsc/protip-pins/protip_pins.pdf)
+-   [Posit Connect User Guide](https://docs.posit.co/connect/user/pins/)
+-   Package documentation for [R](https://pins.rstudio.com/) and [Python](https://rstudio.github.io/pins-python/)
