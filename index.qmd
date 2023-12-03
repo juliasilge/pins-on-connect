@@ -147,6 +147,7 @@ board |>
 You can prune versions as well:
 
 ```{r}
+#| eval: false
 board |> 
   pin_versions_prune("julia.silge/bob-ross", days = 1)
 ```
@@ -213,6 +214,8 @@ This is exactly the approach that [vetiver](https://vetiver.rstudio.com/) uses t
 - Store your data in the most appropriate place for your current practices, for example, transition from Dropbox to Posit Connect or Posit Connect to AWS, without changing a lot of code as your needs change.
 
 - Use pins in a Shiny app with [reactive reading](https://pins.rstudio.com/reference/pin_reactive_read.html).
+
+TODO add `board_url()
 
 ## Learn more about pins
 
