@@ -69,7 +69,7 @@ board |>
   )
 ```
 
-Be thoughtful about _how_ you store your pin:
+Be thoughtful about *how* you store your pin:
 
 ```{r}
 board |> 
@@ -82,14 +82,14 @@ board |>
 
 Visit this pin's landing page: <https://colorado.posit.co/rsc/bob-ross/>
 
-For sharing data with collaborators, I recommend prioritizing **parquet** or sometimes CSV. 
+For sharing data with collaborators, I recommend prioritizing **parquet** or sometimes CSV.
 
 For non-tabular data, JSON can be really useful:
 
 ```{r}
 board |> 
   pin_write(
-    unique(bob_ross$painting_title), 
+    sample(bob_ross$painting_title, size = 20), 
     "julia.silge/bob-ross-titles",
     type = "json"
   )
@@ -101,7 +101,7 @@ Visit this pin's landing page: <https://colorado.posit.co/rsc/bob-ross-titles/>
 
 ```{r}
 titles <- board |> pin_read("julia.silge/bob-ross-titles")
-head(titles)
+titles
 ```
 
 ```{r}
@@ -109,7 +109,7 @@ df <- board |> pin_read("julia.silge/bob-ross")
 df
 ```
 
-These read operations are _cached_, and you can find the cache with `board_cache_path("connect")` or pop it up to look at with `cache_browse()`.
+These read operations are *cached*, and you can find the cache with `board_cache_path("connect")` or pop it up to look at with `cache_browse()`.
 
 ## Versions
 
@@ -121,8 +121,7 @@ board |> pin_versions("julia.silge/bob-ross")
 board |> pin_read("julia.silge/bob-ross", version = 85259)
 ```
 
-Wait, does this mean that all of these files are being stored on my server?
-YES
+Wait, does this mean that all of these files are being stored on my server? 🤔 YES
 
 To only keep the latest version of your pin:
 
@@ -160,7 +159,7 @@ board |> pin_versions("julia.silge/bob-ross")
 
 You can also delete specific versions with `pin_version_delete()`.
 
-As someone who manages a pin, _you_ are in control of what versions are stored.
+As someone who manages a pin, *you* are in control of what versions are stored.
 
 ## Metadata
 
@@ -209,13 +208,18 @@ This is exactly the approach that [vetiver](https://vetiver.rstudio.com/) uses t
 
 ## What else can you do with pins?
 
-- Use the lower-level `pin_upload()` and `pin_download()` when you need more control about how you write/read files. Check out the vignette: <https://pins.rstudio.com/articles/managing-custom-formats.html>
+-   Use the lower-level `pin_upload()` and `pin_download()` when you need more control about how you write/read files. Check out the vignette: <https://pins.rstudio.com/articles/managing-custom-formats.html>
 
-- Store your data in the most appropriate place for your current practices, for example, transition from Dropbox to Posit Connect or Posit Connect to AWS, without changing a lot of code as your needs change.
+-   Store your data in the most appropriate place for your current practices, for example, transition from Dropbox to Posit Connect or Posit Connect to AWS, without changing a lot of code as your needs change.
 
-- Use pins in a Shiny app with [reactive reading](https://pins.rstudio.com/reference/pin_reactive_read.html).
+-   Use pins in a Shiny app with [reactive reading](https://pins.rstudio.com/reference/pin_reactive_read.html).
 
-TODO add `board_url()
+-   Use `board_url()` to provide a pin as a URL:
+
+```{r}
+board <- board_url(c(bob = "https://colorado.posit.co/rsc/bob-ross/"))
+board |> pin_read("bob")
+```
 
 ## Learn more about pins
 
