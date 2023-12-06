@@ -118,7 +118,7 @@ board |> pin_versions("julia.silge/bob-ross")
 ```
 
 ```{r}
-board |> pin_read("julia.silge/bob-ross", version = 85259)
+board |> pin_read("julia.silge/bob-ross", version = 85419)
 ```
 
 Wait, does this mean that all of these files are being stored on my server? 🤔 YES
@@ -178,7 +178,7 @@ board |>
   )
 ```
 
-You can also create custom metadata, as long as you can specify it as a list:
+You can also create custom metadata, as long as you can specify it as a `list()`:
 
 ```{r}
 board |> 
