@@ -202,7 +202,7 @@ This is exactly the approach that [vetiver](https://vetiver.rstudio.com/) uses t
 
 > 🐰: My dataset is about 5 Gb when stored as a CSV.
 
-> 🐼: I want collect data from users via a Shiny app and save their responses.
+> 🐼: I want to collect data from users via a Shiny app and save their responses.
 
 > 🦁: I really need to write a new database table but I can't get IT permission to do that.
 
