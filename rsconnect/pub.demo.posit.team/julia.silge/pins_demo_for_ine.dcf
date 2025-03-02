@@ -1,0 +1,13 @@
+name: pins_demo_for_ine
+title: pins demo for INE
+username: julia.silge
+account: julia.silge
+server: pub.demo.posit.team
+hostUrl: https://pub.demo.posit.team/__api__
+appId: 334
+bundleId: 1142
+url: https://pub.demo.posit.team/content/60eb35fd-9f1c-4d2c-bd19-225d3229f0ee/
+version: 1
+asMultiple: FALSE
+asStatic: TRUE
+ignoredFiles: _quarto.yml|.posit/publish/configuration-1.toml|.posit/publish/deployments/deployment-1.toml|index.qmd|README.md

@@ -59,7 +59,7 @@ board |>
   pin_write(slice_sample(bob_ross, n = 100), "bob-ross")
 ```
 
-Be mindful of the specifics of *where* you are storing the pin (i.e. usernames on Posit Connect): 
+Be mindful of the specifics of *where* you are storing the pin (i.e. usernames on Posit Connect):
 
 ```{r}
 board |> 
