@@ -1,7 +1,7 @@
 ---
-title: "Using pins on Posit Connect"
+title: "Using pins for collaboration"
 author: "Julia Silge"
-date: 2023-12-05
+date: 2025-03-05
 ---
 
 The pins packages in R and Python publish data, models, and other objects, making it easy to share them across projects and with your colleagues.
@@ -34,7 +34,7 @@ board <- board_folder("~/Dropbox") # share data with others using dropbox
 board <- board_folder("Z:\\my-team\pins") # share data using a shared network drive
 ```
 
-For today, we'll focus on using Posit Connect:
+To start, we'll focus on using Posit Connect:
 
 ```{r}
 board <- board_connect() # share data on Posit Connect
@@ -59,7 +59,7 @@ board |>
   pin_write(slice_sample(bob_ross, n = 100), "bob-ross")
 ```
 
-Consider making a habit of including your Posit Connect username:
+Be mindful of the specifics of *where* you are storing the pin (i.e. usernames on Posit Connect): 
 
 ```{r}
 board |> 
@@ -80,7 +80,7 @@ board |>
   )
 ```
 
-Visit this pin's landing page: <https://colorado.posit.co/rsc/bob-ross/>
+Visit this pin's landing page: <https://pub.demo.posit.team/public/bob-ross/>
 
 For sharing data with collaborators, I recommend prioritizing **parquet** or sometimes CSV.
 
@@ -95,7 +95,7 @@ board |>
   )
 ```
 
-Visit this pin's landing page: <https://colorado.posit.co/rsc/bob-ross-titles/>
+Visit this pin's landing page: <https://pub.demo.posit.team/public/bob-ross-titles/>
 
 ## Read with pins
 
@@ -118,7 +118,7 @@ board |> pin_versions("julia.silge/bob-ross")
 ```
 
 ```{r}
-board |> pin_read("julia.silge/bob-ross", version = 85419)
+board |> pin_read("julia.silge/bob-ross", version = 1124)
 ```
 
 Wait, does this mean that all of these files are being stored on my server? 🤔 YES
@@ -217,13 +217,12 @@ This is exactly the approach that [vetiver](https://vetiver.rstudio.com/) uses t
 -   Use `board_url()` to provide a pin as a URL:
 
 ```{r}
-board <- board_url(c(bob = "https://colorado.posit.co/rsc/bob-ross/"))
+board <- board_url(c(bob = "https://pub.demo.posit.team/public/bob-ross/"))
 board |> pin_read("bob")
 ```
 
 ## Learn more about pins
 
 -   [Demo from Katie Masiello](https://www.youtube.com/watch?v=3Yk6U_XqxNo)
--   ["Pro tips" from Posit Customer Success](https://colorado.posit.co/rsc/protip-pins/protip_pins.pdf)
 -   [Posit Connect User Guide](https://docs.posit.co/connect/user/pins/)
 -   Package documentation for [R](https://pins.rstudio.com/) and [Python](https://rstudio.github.io/pins-python/)

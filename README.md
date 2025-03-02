@@ -11,3 +11,4 @@ Materials created with [Quarto](https://quarto.org/)
 ## When have I given this talk?
 
 - Merck on Dec 5, 2023
+- Portuguese National Statistical Office (INE) on Mar 5, 2025
